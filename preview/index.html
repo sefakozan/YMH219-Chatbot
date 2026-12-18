@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen | YMH219</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <main class="app">
+    <aside class="rail">
+      <div class="wordmark"><span class="mark">L</span><span>Lumen</span></div>
+      <button class="new" onclick="resetChat()"><span>＋</span> Yeni sohbet</button>
+      <div class="section-label">Son sohbetler</div>
+      <button class="conversation active"><span class="dot"></span><span>Chatbot projesi</span></button>
+      <div class="rail-bottom">
+        <div class="connection"><span class="pulse"></span><span><b>Yerel model</b><small>Ollama · llama3.2</small></span></div>
+        <button class="utility" onclick="resetChat()">⌫ &nbsp; Geçmişi temizle</button>
+        <div class="profile"><span class="profile-avatar">A</span><span><b>YMH219 Öğrencisi</b><small>Hesap ayarları</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+    <section class="chat">
+      <header class="topbar"><div class="model-name">Lumen <span>⌄</span></div><div class="top-actions"><button>□</button><button>•••</button></div></header>
+      <div id="messages" class="messages">
+        <div class="welcome"><span class="welcome-mark">L</span><h1>Bugün ne üzerinde<br>çalışalım?</h1><p>YMH219 projen için sade, net ve faydalı cevaplar.</p></div>
+        <div class="bubble assistant"><div class="avatar">L</div><div class="message-content"><div class="meta">Lumen <span>şimdi</span></div><div>Merhaba. Ben Lumen, YMH219 ders asistanın. C#, nesne yönelimli programlama veya proje akışı hakkında nasıl yardımcı olabilirim?</div></div></div>
+        <div class="suggestions"><button onclick="useSuggestion(this)">OOP kavramlarını özetle <span>↗</span></button><button onclick="useSuggestion(this)">ChatServisi nasıl çalışır? <span>↗</span></button><button onclick="useSuggestion(this)">Bir proje fikri ver <span>↗</span></button></div>
+      </div>
+      <div class="composer"><div class="composer-box"><textarea id="input" placeholder="Lumen'e mesaj yaz..." rows="1"></textarea><div class="composer-footer"><span>Shift + Enter ile yeni satır</span><button id="send" onclick="sendMessage()">↑</button></div></div><div class="disclaimer">Lumen hata yapabilir. Önemli bilgileri kontrol et.</div></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
