@@ -1,0 +1,10 @@
+{
+  "name": "lumen-chatbot-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lumen web demo için Ollama proxy backend'i",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
