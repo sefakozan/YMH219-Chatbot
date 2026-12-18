@@ -1,0 +1,22 @@
+# Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Local configuration and secrets
+appsettings.local.json
+.env
+*.secret.json
+
+# Generated captures
+screenshots/*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
