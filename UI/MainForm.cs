@@ -59,8 +59,20 @@ public sealed class MainForm : Form
     private void AddErrorMessage(string text) => AddBubble("⚠  " + text, false, Color.FromArgb(247, 233, 228));
     private void AddBubble(string text, bool user, Color color)
     {
-        var card = new Panel { BackColor = color, AutoSize = true, MaximumSize = new Size(720, 0), Padding = new Padding(16, 12, 16, 12), Margin = new Padding(user ? 160 : 0, 8, user ? 0 : 160, 8) };
-        card.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size(680, 0), ForeColor = Color.FromArgb(53, 53, 49), Font = new Font("Segoe UI", 10.5f) }); _messages.Controls.Add(card); _messages.ScrollControlIntoView(card);
+        var font = new Font("Segoe UI", 10.5f);
+        var textWidth = Math.Min(680, Math.Max(320, _messages.ClientSize.Width - (user ? 250 : 90)));
+        var measured = TextRenderer.MeasureText(text, font, new Size(textWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var label = new Label
+        {
+            Text = text, AutoSize = false, Width = textWidth, Height = measured.Height + 4,
+            ForeColor = Color.FromArgb(53, 53, 49), Font = font
+        };
+        var card = new Panel
+        {
+            BackColor = color, AutoSize = false, Width = textWidth + 32, Height = label.Height + 24,
+            Padding = new Padding(16, 12, 16, 12), Margin = new Padding(user ? 160 : 0, 8, user ? 0 : 160, 8)
+        };
+        card.Controls.Add(label); _messages.Controls.Add(card); _messages.ScrollControlIntoView(card);
     }
     protected override void Dispose(bool disposing) { if (disposing) _chatServisi.Dispose(); base.Dispose(disposing); }
 }
