@@ -33,6 +33,16 @@ Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gö
 
 ![Lumen konuşma yanıtı](screenshots/lumen-response.jpg)
 
+## Web demosu
+
+`preview/` klasörü, Ollama kurulumu gerektirmeyen ve tarayıcıda doğrudan açılabilen sunum demosudur. Yerel olarak çalıştırmak için:
+
+```bash
+python3 -m http.server 4174 --directory preview
+```
+
+Ardından `http://localhost:4174` adresini açın. Demo; öneri butonlarını, yeni sohbet akışını ve örnek Lumen yanıtlarını tarayıcı içinde gösterir.
+
 ## Bilinen sınırlamalar / geliştirme notları
 
 - WinForms hedefi Windows'a özeldir; bu makinede .NET SDK bulunmadığı için derleme çalıştırılamadı.
