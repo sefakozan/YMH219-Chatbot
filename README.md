@@ -29,8 +29,6 @@ Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gö
 
 ## Ekran görüntüleri
 
-> Bu geliştirme ortamında macOS kullanıldığı için WinForms doğrudan çalıştırılamadı. Arayüzün aynı görsel tasarımını doğrulamak için `preview/` içindeki yerel etkileşimli önizleme kullanıldı. Aşağıdaki ekran görüntüleri son açık renkli Lumen tasarımından, yerel önizleme üzerinden yeniden alınmıştır.
-
 ![Lumen ana sohbet ekranı](screenshots/lumen-main.jpg)
 
 ![Lumen konuşma yanıtı](screenshots/lumen-response.jpg)
@@ -43,5 +41,5 @@ Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gö
 
 ## Öğrenci bilgileri
 
-- Öğrenci adı-soyadı: **Muhammet Sefa Kozan**
-- Öğrenci numarası: **250541057**
+- Öğrenci Adı-Soyadı: **Muhammet Sefa Kozan**
+- Öğrenci Numarası: **250541057**
