@@ -34,6 +34,8 @@ Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gö
 
 ![Lumen konuşma yanıtı](screenshots/lumen-response.jpg)
 
+Bu görseller GitHub Pages üzerindeki güncel responsive arayüzden alınmıştır. [Canlı demoyu açın](https://sefakozan.github.io/YMH219-Chatbot/).
+
 ## Web demosu ve gerçek AI backend
 
 GitHub Pages frontend'i, Render üzerinde çalışan Node.js backend'ine bağlanır. Backend, Gemini API anahtarını güvenli ortam değişkeninde tutar; anahtar kaynak koda veya GitHub'a yazılmaz.
