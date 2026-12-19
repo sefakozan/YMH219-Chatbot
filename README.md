@@ -9,7 +9,7 @@ Lumen’i kullanmak için API anahtarı, model kurulumu veya ek bir ayar gerekme
 - [Web sitesini açın](https://sefakozan.github.io/YMH219-Chatbot/).
 - Mesajınızı yazıp gönderin veya başlangıçtaki önerilerden birini seçin.
 - Yeni bir konuşma başlatmak için **Yeni sohbet** düğmesini kullanın.
-- Masaüstü sürümünde projeyi Windows üzerinde açıp çalıştırın; sohbet ekranı doğrudan kullanıma hazırdır.
+- Masaüstü sürümünde `YMH219-Chatbot.sln` dosyasını Visual Studio 2022 ile açıp **F5** tuşuna basın; sohbet ekranı doğrudan kullanıma hazırdır.
 
 ## Teknik yapı
 
