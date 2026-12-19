@@ -4,7 +4,8 @@ const answers = {
   "Bir proje fikri ver": "Ders notlarını analiz eden bir çalışma asistanı geliştirebilirsin. Kullanıcı PDF veya metin yükler; uygulama konuları özetler, kavramlar arası bağlantıları çıkarır, C# örnekleri üretir ve mini quiz hazırlar. İlk sürümde yalnızca metin girişi ve üç sabit komutla başlayıp daha sonra dosya yüklemeyi eklemek mantıklı olur."
 };
 
-const apiBase = (window.LUMEN_API_BASE || "").replace(/\/$/, "");
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const apiBase = (isLocal ? "" : (window.LUMEN_API_BASE || "")).replace(/\/$/, "");
 const history = [];
 const input = document.querySelector("#input");
 const messages = document.querySelector("#messages");

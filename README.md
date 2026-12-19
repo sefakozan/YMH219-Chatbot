@@ -6,7 +6,8 @@ Nesne Tabanlı Programlama dersi için hazırlanmış, kullanıcıyla konuşma g
 
 - C# / .NET 8 Windows Forms
 - `HttpClient`, `async/await` ve `System.Text.Json`
-- Yerel LLM sağlayıcısı: [Ollama](https://ollama.com/) (`llama3.2`)
+- Web backend sağlayıcısı: Gemini API (Render üzerinde)
+- Yerel geliştirme alternatifi: [Ollama](https://ollama.com/) (`llama3.2`)
 - Harici NuGet paketi yoktur; uygulama .NET'in yerleşik kütüphanelerini kullanır.
 
 ## Kurulum ve çalıştırma
@@ -33,21 +34,29 @@ Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gö
 
 ![Lumen konuşma yanıtı](screenshots/lumen-response.jpg)
 
-## Web demosu
+## Web demosu ve gerçek AI backend
 
-`preview/` klasörü, Ollama kurulumu gerektirmeyen ve tarayıcıda doğrudan açılabilen sunum demosudur. Yerel olarak çalıştırmak için:
+GitHub Pages frontend'i, Render üzerinde çalışan Node.js backend'ine bağlanır. Backend, Gemini API anahtarını güvenli ortam değişkeninde tutar; anahtar kaynak koda veya GitHub'a yazılmaz.
+
+Render kurulumu için kökteki `render.yaml` dosyasını kullanın:
+
+1. [Render Blueprint oluşturma ekranını](https://dashboard.render.com/blueprint/new?repo=https://github.com/sefakozan/YMH219-Chatbot) açın.
+2. `GEMINI_API_KEY` alanına Google AI Studio'dan oluşturduğunuz anahtarı yalnızca Render Dashboard'da girin.
+3. Deploy tamamlandıktan sonra frontend, `https://lumen-chatbot-api.onrender.com` adresindeki backend'e gerçek istek gönderir.
+
+Yerel backend'i çalıştırmak için:
 
 ```bash
-python3 -m http.server 4174 --directory preview
+node backend/server.js
 ```
 
-Ardından `http://localhost:4174` adresini açın. Demo; öneri butonlarını, yeni sohbet akışını ve örnek Lumen yanıtlarını tarayıcı içinde gösterir.
+Ardından `http://localhost:8787` adresini açın. `backend/.env.example` dosyasını `.env` olarak kopyalayıp Gemini anahtarını ekleyebilir veya yerel Ollama için `AI_PROVIDER=ollama` kullanabilirsiniz.
 
 ## Bilinen sınırlamalar / geliştirme notları
 
 - WinForms hedefi Windows'a özeldir; bu makinede .NET SDK bulunmadığı için derleme çalıştırılamadı.
-- Yerel Ollama servisi ve `llama3.2` modeli kurulu değilse bağlantı hata mesajı gösterilir.
-- Sonraki adım olarak geçmişi JSON dosyasına kaydetme ve model seçimini arayüze taşıma eklenebilir.
+- Render Free servisleri boşta kaldığında uykuya geçebilir; ilk istekten önce kısa bir soğuk başlangıç yaşanabilir.
+- Gemini ücretsiz kullanım kotası hesap ve modele göre değişebilir.
 
 ## Öğrenci bilgileri
 
