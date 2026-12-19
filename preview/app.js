@@ -22,21 +22,46 @@ function setConnection(online) {
 function renderMarkdown(value) {
   const safe = escapeHtml(value.replace(/\r/g, ""));
   const codeBlocks = [];
-  let html = safe.replace(/```(?:[a-zA-Z0-9#+-]+)?\n?([\s\S]*?)```/g, (_, code) => {
+  const source = safe.replace(/```(?:[a-zA-Z0-9#+-]+)?\n?([\s\S]*?)```/g, (_, code) => {
     const token = `\u0000CODE${codeBlocks.length}\u0000`;
     codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
     return token;
   });
-  html = html.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
-  html = html.replace(/^##\s+(.+)$/gm, "<h2>$1</h2>");
-  html = html.replace(/^#\s+(.+)$/gm, "<h2>$1</h2>");
-  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-  html = html.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, (_, list) => `<ul>${list.trim().split("\n").map((item) => `<li>${item.replace(/^[-*]\s+/, "")}</li>`).join("")}</ul>`);
-  html = html.split(/\n{2,}/).map((block) => {
-    if (/^<(h2|h3|ul|pre)/.test(block)) return block;
-    return `<p>${block.replace(/\n/g, "<br>")}</p>`;
-  }).join("");
+  const inline = (text) => text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const lines = source.split("\n");
+  let html = "";
+  let paragraph = [];
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      html += `<p>${paragraph.map(inline).join("<br>")}</p>`;
+      paragraph = [];
+    }
+  };
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.trim()) { flushParagraph(); continue; }
+    if (/^\u0000CODE\d+\u0000$/.test(line)) { flushParagraph(); html += line; continue; }
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) { flushParagraph(); const level = heading[1].length; html += `<h${level}>${inline(heading[2])}</h${level}>`; continue; }
+    if (/^(---+|\*\*\*+|___+)$/.test(line.trim())) { flushParagraph(); html += "<hr>"; continue; }
+    const list = line.match(/^([-*+] |\d+\. )(.+)$/);
+    if (list) {
+      flushParagraph();
+      const ordered = /^\d+\./.test(list[1]);
+      const items = [];
+      while (index < lines.length) {
+        const item = lines[index].match(ordered ? /^\d+\. (.+)$/ : /^[-*+] (.+)$/);
+        if (!item) break;
+        items.push(`<li>${inline(item[1])}</li>`);
+        index += 1;
+      }
+      index -= 1;
+      html += `<${ordered ? "ol" : "ul"}>${items.join("")}</${ordered ? "ol" : "ul"}>`;
+      continue;
+    }
+    paragraph.push(line);
+  }
+  flushParagraph();
   codeBlocks.forEach((block, index) => { html = html.replace(`\u0000CODE${index}\u0000`, block); });
   return `<div class="markdown">${html}</div>`;
 }
