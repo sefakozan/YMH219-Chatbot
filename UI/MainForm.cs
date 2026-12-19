@@ -28,9 +28,9 @@ public sealed class MainForm : Form
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Background };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 270)); root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); Controls.Add(root);
         var sidebar = new Panel { Dock = DockStyle.Fill, BackColor = Panel, Padding = new Padding(24, 26, 20, 22) }; root.Controls.Add(sidebar, 0, 0);
-        var wordmark = new Label { Text = "L  Lumen", Dock = DockStyle.Top, Height = 40, Font = new Font("Georgia", 16), ForeColor = Color.FromArgb(36, 36, 33) };
+        var wordmark = new Label { Text = "Lumen", Dock = DockStyle.Top, Height = 40, Font = new Font("Georgia", 16), ForeColor = Color.FromArgb(36, 36, 33) };
         var subtitle = new Label { Text = "YMH219 • Ders Asistanı", Dock = DockStyle.Top, Height = 35, ForeColor = Color.FromArgb(133, 131, 123) };
-        var newChat = MakeButton("＋  Yeni sohbet", Accent); newChat.Dock = DockStyle.Top; newChat.Height = 46; newChat.Margin = new Padding(0, 22, 0, 12); newChat.Click += (_, _) => ResetChat();
+        var newChat = MakeButton("＋  Yeni sohbet", Accent); newChat.ForeColor = Color.White; newChat.Dock = DockStyle.Top; newChat.Height = 46; newChat.Margin = new Padding(0, 22, 0, 12); newChat.Click += (_, _) => ResetChat();
         var recentTitle = new Label { Text = "SON SOHBETLER", Dock = DockStyle.Top, Height = 34, Padding = new Padding(4, 17, 0, 0), ForeColor = Color.FromArgb(153, 151, 143), Font = new Font("Segoe UI Semibold", 8) };
         var item = MakeButton("•  Chatbot projesi", Color.FromArgb(228, 226, 219)); item.Dock = DockStyle.Top; item.Height = 42;
         sidebar.Controls.Add(item); sidebar.Controls.Add(recentTitle); sidebar.Controls.Add(newChat); sidebar.Controls.Add(subtitle); sidebar.Controls.Add(wordmark);
@@ -62,7 +62,7 @@ public sealed class MainForm : Form
     {
         var font = new Font("Segoe UI", 10.5f);
         var displayText = user ? text : FormatAssistantText(text);
-        var textWidth = Math.Min(680, Math.Max(320, _messages.ClientSize.Width - (user ? 250 : 90)));
+        var textWidth = Math.Min(680, Math.Max(260, _messages.ClientSize.Width - (user ? 194 : 68)));
         var measured = TextRenderer.MeasureText(displayText, font, new Size(textWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         var label = new Label
         {
@@ -72,7 +72,7 @@ public sealed class MainForm : Form
         var card = new Panel
         {
             BackColor = color, AutoSize = false, Width = textWidth + 32, Height = label.Height + 24,
-            Padding = new Padding(16, 12, 16, 12), Margin = new Padding(user ? 160 : 0, 8, user ? 0 : 160, 8)
+            Padding = new Padding(16, 12, 16, 12), Margin = new Padding(user ? 150 : 0, 8, user ? 0 : 24, 8)
         };
         card.Controls.Add(label); _messages.Controls.Add(card); _messages.ScrollControlIntoView(card);
     }
