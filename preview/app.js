@@ -92,7 +92,7 @@ async function sendMessage() {
     add(answer);
   } catch (error) {
     typing.remove();
-    add(`Bağlantı kurulamadı: ${error.message} Gemini backend'inin çalıştığından ve GEMINI_API_KEY değişkeninin tanımlı olduğundan emin olun.`);
+    add(`Bağlantı kurulamadı: ${error.message} Gemini backend'inin çalıştığından emin olun.`);
     setConnection(false);
   }
 }

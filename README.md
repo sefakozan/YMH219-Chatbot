@@ -7,17 +7,16 @@ Nesne Tabanlı Programlama dersi için hazırlanmış, kullanıcıyla konuşma g
 - C# / .NET 8 Windows Forms
 - `HttpClient`, `async/await` ve `System.Text.Json`
 - Web backend sağlayıcısı: Gemini API (Render üzerinde)
-- Yerel ve web backend sağlayıcısı: Gemini API
+- Masaüstü uygulaması ve web sitesi: Render üzerindeki Gemini backend'i
 - Harici NuGet paketi yoktur; uygulama .NET'in yerleşik kütüphanelerini kullanır.
 
 ## Kurulum ve çalıştırma
 
 1. .NET 8 SDK ve Windows üzerinde Visual Studio 2022 kurulmalıdır.
-2. Google AI Studio'dan bir Gemini API anahtarı oluşturulmalıdır.
-3. Windows PowerShell'de proje çalıştırılmadan önce `$env:GEMINI_API_KEY="anahtarınız"` tanımlanmalıdır.
-4. Proje Visual Studio ile açılıp `F5` ile çalıştırılmalıdır.
+2. İnternet bağlantısı bulunmalıdır; masaüstü uygulaması varsayılan olarak Render backend'ine bağlanır.
+3. Proje Visual Studio ile açılıp `F5` ile çalıştırılmalıdır.
 
-Uygulama Gemini API'ye doğrudan HTTPS üzerinden istek gönderir. API anahtarı kaynak koda yazılmamalı; yalnızca ortam değişkeni olarak tanımlanmalıdır. Model adı `GEMINI_MODEL` ortam değişkeniyle değiştirilebilir.
+Uygulama varsayılan olarak `https://lumen-chatbot-api.onrender.com/api/chat` adresindeki Gemini backend'ine bağlanır. API anahtarı yalnızca Render ortamında saklanır ve kaynak koda yazılmaz. Farklı bir backend kullanmak için `LUMEN_API_ENDPOINT` ortam değişkeni tanımlanabilir.
 
 ## Temel özellikler
 
