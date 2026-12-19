@@ -15,9 +15,9 @@ function escapeHtml(value) {
 }
 
 function setConnection(online) {
-  document.querySelector("#connection-title").textContent = online ? "Gerçek model" : "Demo modu";
-  document.querySelector("#connection-subtitle").textContent = online ? "Gemini · gerçek yanıt" : "Tarayıcı önizlemesi";
-  document.querySelector("#disclaimer").textContent = online ? "Gemini backend'i · Yanıtlar canlı olarak üretilir." : "Tarayıcı önizlemesi · Örnek yanıtlar yerel olarak çalışır.";
+  document.querySelector("#connection-title").textContent = online ? "Lumen hazır" : "Bağlantı bekleniyor";
+  document.querySelector("#connection-subtitle").textContent = online ? "Çevrimiçi" : "Lütfen tekrar deneyin";
+  document.querySelector("#disclaimer").textContent = online ? "Lumen · Yanıtlar canlı olarak üretilir." : "Bağlantı bekleniyor · Lütfen tekrar deneyin.";
 }
 
 function renderMarkdown(value) {
@@ -118,7 +118,7 @@ async function sendMessage() {
     add(answer);
   } catch (error) {
     typing.remove();
-    add(`Bağlantı kurulamadı: ${error.message} Gemini backend'inin çalıştığından emin olun.`);
+    add("Lumen şu anda yanıt veremiyor. İnternet bağlantınızı kontrol edip tekrar deneyin.");
     setConnection(false);
   }
 }
