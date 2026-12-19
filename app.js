@@ -16,7 +16,29 @@ function escapeHtml(value) {
 
 function setConnection(online) {
   document.querySelector("#connection-title").textContent = online ? "Gerçek model" : "Demo modu";
-  document.querySelector("#connection-subtitle").textContent = online ? "Ollama · llama3.2" : "Tarayıcı önizlemesi";
+  document.querySelector("#connection-subtitle").textContent = online ? "Gemini · gerçek yanıt" : "Tarayıcı önizlemesi";
+}
+
+function renderMarkdown(value) {
+  const safe = escapeHtml(value.replace(/\r/g, ""));
+  const codeBlocks = [];
+  let html = safe.replace(/```(?:[a-zA-Z0-9#+-]+)?\n?([\s\S]*?)```/g, (_, code) => {
+    const token = `\u0000CODE${codeBlocks.length}\u0000`;
+    codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
+    return token;
+  });
+  html = html.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
+  html = html.replace(/^##\s+(.+)$/gm, "<h2>$1</h2>");
+  html = html.replace(/^#\s+(.+)$/gm, "<h2>$1</h2>");
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  html = html.replace(/(?:^|\n)((?:[-*]\s+.+(?:\n|$))+)/g, (_, list) => `<ul>${list.trim().split("\n").map((item) => `<li>${item.replace(/^[-*]\s+/, "")}</li>`).join("")}</ul>`);
+  html = html.split(/\n{2,}/).map((block) => {
+    if (/^<(h2|h3|ul|pre)/.test(block)) return block;
+    return `<p>${block.replace(/\n/g, "<br>")}</p>`;
+  }).join("");
+  codeBlocks.forEach((block, index) => { html = html.replace(`\u0000CODE${index}\u0000`, block); });
+  return `<div class="markdown">${html}</div>`;
 }
 
 function add(text, who = "assistant") {
@@ -24,7 +46,7 @@ function add(text, who = "assistant") {
   box.className = `bubble ${who}`;
   const safe = escapeHtml(text);
   box.innerHTML = who === "assistant"
-    ? `<div class="avatar">L</div><div class="message-content"><div class="meta">Lumen <span>şimdi</span></div><div>${safe}</div></div>`
+    ? `<div class="avatar">L</div><div class="message-content"><div class="meta">Lumen <span>şimdi</span></div>${renderMarkdown(text)}</div>`
     : `<div>${safe}</div>`;
   messages.appendChild(box);
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
