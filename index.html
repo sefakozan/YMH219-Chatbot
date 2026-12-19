@@ -9,7 +9,7 @@
       <div class="section-label">Son sohbetler</div>
       <button class="conversation active"><span class="dot"></span><span>Chatbot projesi</span></button>
       <div class="rail-bottom">
-        <div class="connection"><span class="pulse demo-pulse"></span><span><b>Demo modu</b><small>Tarayıcı önizlemesi</small></span></div>
+        <div class="connection"><span class="pulse demo-pulse"></span><span><b id="connection-title">Demo modu</b><small id="connection-subtitle">Tarayıcı önizlemesi</small></span></div>
         <button class="utility" onclick="resetChat()">⌫ &nbsp; Geçmişi temizle</button>
         <div class="profile"><span class="profile-avatar">A</span><span><b>YMH219 Öğrencisi</b><small>Hesap ayarları</small></span><span class="more">···</span></div>
       </div>
@@ -24,6 +24,7 @@
       <div class="composer"><div class="composer-box"><textarea id="input" placeholder="Lumen'e mesaj yaz..." rows="1"></textarea><div class="composer-footer"><span>Shift + Enter ile yeni satır</span><button id="send" onclick="sendMessage()">↑</button></div></div><div class="disclaimer">Sunum demosu · Örnek yanıtlar yerel olarak çalışır.</div></div>
     </section>
   </main>
+  <script>window.LUMEN_API_BASE = "https://lumen-chatbot-api.onrender.com";</script>
   <script src="app.js"></script>
 </body>
 </html>
