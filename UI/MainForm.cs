@@ -1,4 +1,5 @@
 using Ymh219Chatbot.Services;
+using System.Text;
 
 namespace Ymh219Chatbot.UI;
 
@@ -17,7 +18,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         AutoScaleMode = AutoScaleMode.Dpi; AutoScaleDimensions = new SizeF(96F, 96F);
-        Text = "Lumen • YMH219 Chatbot"; MinimumSize = new Size(980, 700); Size = new Size(1280, 820);
+        Text = "Lumen • YMH219 Chatbot"; MinimumSize = new Size(940, 640); Size = new Size(1180, 760);
         BackColor = Background; ForeColor = Color.FromArgb(36, 36, 33); Font = new Font("Segoe UI", 10); BuildLayout();
         AddAssistantMessage("Merhaba! Ben Lumen, YMH219 ders asistanın. C#, nesne yönelimli programlama veya proje akışı hakkında nasıl yardımcı olabilirim?");
     }
@@ -60,11 +61,12 @@ public sealed class MainForm : Form
     private void AddBubble(string text, bool user, Color color)
     {
         var font = new Font("Segoe UI", 10.5f);
+        var displayText = user ? text : FormatAssistantText(text);
         var textWidth = Math.Min(680, Math.Max(320, _messages.ClientSize.Width - (user ? 250 : 90)));
-        var measured = TextRenderer.MeasureText(text, font, new Size(textWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var measured = TextRenderer.MeasureText(displayText, font, new Size(textWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         var label = new Label
         {
-            Text = text, AutoSize = false, Width = textWidth, Height = measured.Height + 4,
+            Text = displayText, AutoSize = false, Width = textWidth, Height = measured.Height + 4,
             ForeColor = Color.FromArgb(53, 53, 49), Font = font
         };
         var card = new Panel
@@ -73,6 +75,34 @@ public sealed class MainForm : Form
             Padding = new Padding(16, 12, 16, 12), Margin = new Padding(user ? 160 : 0, 8, user ? 0 : 160, 8)
         };
         card.Controls.Add(label); _messages.Controls.Add(card); _messages.ScrollControlIntoView(card);
+    }
+
+    private static string FormatAssistantText(string text)
+    {
+        var builder = new StringBuilder();
+        var inCodeBlock = false;
+        foreach (var rawLine in text.Replace("\r", string.Empty).Split('\n'))
+        {
+            var line = rawLine.TrimEnd();
+            if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            {
+                inCodeBlock = !inCodeBlock;
+                continue;
+            }
+
+            if (!inCodeBlock)
+            {
+                line = line.TrimStart();
+                while (line.StartsWith("#", StringComparison.Ordinal)) line = line[1..].TrimStart();
+                line = line.Replace("**", string.Empty).Replace("__", string.Empty);
+                if (line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal)) line = "• " + line[2..];
+                if (line.Trim() == "---") line = string.Empty;
+            }
+
+            builder.AppendLine(line);
+        }
+
+        return builder.ToString().Trim();
     }
     protected override void Dispose(bool disposing) { if (disposing) _chatServisi.Dispose(); base.Dispose(disposing); }
 }
