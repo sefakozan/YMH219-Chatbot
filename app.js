@@ -17,6 +17,7 @@ function escapeHtml(value) {
 function setConnection(online) {
   document.querySelector("#connection-title").textContent = online ? "Gerçek model" : "Demo modu";
   document.querySelector("#connection-subtitle").textContent = online ? "Gemini · gerçek yanıt" : "Tarayıcı önizlemesi";
+  document.querySelector("#disclaimer").textContent = online ? "Gemini backend'i · Yanıtlar canlı olarak üretilir." : "Tarayıcı önizlemesi · Örnek yanıtlar yerel olarak çalışır.";
 }
 
 function renderMarkdown(value) {
@@ -142,3 +143,5 @@ input.addEventListener("keydown", (event) => {
 window.sendMessage = sendMessage;
 window.useSuggestion = useSuggestion;
 window.resetChat = resetChat;
+
+setConnection(Boolean(apiBase));
