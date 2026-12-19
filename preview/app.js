@@ -1,6 +1,6 @@
 const answers = {
-  "OOP kavramlarını özetle": "Kapsülleme, kalıtım, çok biçimlilik ve soyutlama nesne yönelimli tasarımın dört temel taşıdır. Kapsülleme veriyi ve davranışı aynı sınıfta korur; kalıtım ortak davranışı yeniden kullanır; çok biçimlilik aynı arayüzün farklı sınıflarca uygulanmasını sağlar; soyutlama ise gereksiz ayrıntıları gizler. Bu projede ChatServisi, Ollama iletişim ayrıntılarını arayüzden kapsüller.",
-  "ChatServisi nasıl çalışır?": "ChatServisi konuşma geçmişini bir koleksiyonda tutar. Kullanıcı mesajı geldiğinde sistem talimatını ve son mesajları JSON gövdesine dönüştürüp Ollama'nın /api/chat endpoint'ine gönderir. Dönen yanıt tekrar geçmişe eklenir. Ağ hatası, timeout veya boş yanıt oluşursa kullanıcıya anlaşılır bir hata gösterilir.",
+  "OOP kavramlarını özetle": "Kapsülleme, kalıtım, çok biçimlilik ve soyutlama nesne yönelimli tasarımın dört temel taşıdır. Kapsülleme veriyi ve davranışı aynı sınıfta korur; kalıtım ortak davranışı yeniden kullanır; çok biçimlilik aynı arayüzün farklı sınıflarca uygulanmasını sağlar; soyutlama ise gereksiz ayrıntıları gizler. Bu projede ChatServisi, Gemini iletişim ayrıntılarını arayüzden kapsüller.",
+  "ChatServisi nasıl çalışır?": "ChatServisi konuşma geçmişini bir koleksiyonda tutar. Kullanıcı mesajı geldiğinde sistem talimatını ve son mesajları JSON gövdesine dönüştürüp Gemini API'sine gönderir. Dönen yanıt tekrar geçmişe eklenir. Ağ hatası, timeout veya boş yanıt oluşursa kullanıcıya anlaşılır bir hata gösterilir.",
   "Bir proje fikri ver": "Ders notlarını analiz eden bir çalışma asistanı geliştirebilirsin. Kullanıcı PDF veya metin yükler; uygulama konuları özetler, kavramlar arası bağlantıları çıkarır, C# örnekleri üretir ve mini quiz hazırlar. İlk sürümde yalnızca metin girişi ve üç sabit komutla başlayıp daha sonra dosya yüklemeyi eklemek mantıklı olur."
 };
 
@@ -85,14 +85,14 @@ async function sendMessage() {
       setConnection(true);
     } else {
       await new Promise((resolve) => setTimeout(resolve, 450));
-      answer = answers[text] || "Bu GitHub Pages demosu hazır örnek yanıtlarla çalışıyor. Gerçek Ollama bağlantısı için backend'i başlatıp http://localhost:8787 adresini açın.";
+      answer = answers[text] || "Bu GitHub Pages demosu hazır örnek yanıtlarla çalışıyor. Gerçek Gemini bağlantısı için backend'i başlatıp http://localhost:8787 adresini açın.";
     }
     history.push({ role: "user", content: text }, { role: "assistant", content: answer });
     typing.remove();
     add(answer);
   } catch (error) {
     typing.remove();
-    add(`Bağlantı kurulamadı: ${error.message} Backend'in ve Ollama'nın çalıştığından emin olun.`);
+    add(`Bağlantı kurulamadı: ${error.message} Gemini backend'inin çalıştığından ve GEMINI_API_KEY değişkeninin tanımlı olduğundan emin olun.`);
     setConnection(false);
   }
 }

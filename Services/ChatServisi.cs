@@ -4,54 +4,65 @@ using Ymh219Chatbot.Models;
 
 namespace Ymh219Chatbot.Services;
 
-/// <summary>LLM iletişimini arayüzden ayırır; geçmişi her isteğe bağlam olarak ekler.</summary>
+/// <summary>Gemini iletişimini arayüzden ayırır; geçmişi her isteğe bağlam olarak ekler.</summary>
 public sealed class ChatServisi : IDisposable
 {
     private readonly HttpClient _httpClient;
     private readonly List<ChatMessage> _history = [];
-    private readonly string _endpoint;
+    private readonly string _apiKey;
     private readonly string _model;
 
     public IReadOnlyList<ChatMessage> History => _history;
 
-    public ChatServisi(string endpoint = "http://localhost:11434/api/chat", string model = "llama3.2")
+    public ChatServisi(string? apiKey = null, string? model = null)
     {
-        _endpoint = endpoint;
-        _model = model;
+        _apiKey = apiKey ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty;
+        _model = model ?? Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-        _history.Add(new(MessageRole.System, "Sen YMH219 Nesne Tabanlı Programlama dersi için yardımcı olan, açık ve kısa cevaplar veren bir ders asistanısın.", DateTime.Now));
+        _history.Add(new(MessageRole.System, "Sen Lumen adında, YMH219 Nesne Tabanlı Programlama dersi için yardımcı olan bir asistansın. Türkçe, açık ve öğretici cevaplar ver. C# ve nesne yönelimli programlama sorularında kısa örnekler ve uygulanabilir adımlar kullan. Cevapları okunabilir Markdown ile düzenle.", DateTime.Now));
     }
 
     public async Task<string> MesajGonderAsync(string message, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(message)) throw new ArgumentException("Mesaj boş bırakılamaz.", nameof(message));
+        if (string.IsNullOrWhiteSpace(_apiKey)) throw new InvalidOperationException("GEMINI_API_KEY ortam değişkeni tanımlı değil.");
+
         _history.Add(ChatMessage.User(message.Trim()));
+        var systemMessage = _history.First(x => x.Role == MessageRole.System);
         var payload = new
         {
-            model = _model,
-            stream = false,
-            messages = _history.Select(x => new { role = x.Role switch { MessageRole.User => "user", MessageRole.System => "system", _ => "assistant" }, content = x.Content })
+            systemInstruction = new { parts = new[] { new { text = systemMessage.Content } } },
+            contents = _history
+                .Where(x => x.Role != MessageRole.System)
+                .Select(x => new
+                {
+                    role = x.Role == MessageRole.Assistant ? "model" : "user",
+                    parts = new[] { new { text = x.Content } }
+                }),
+            generationConfig = new { temperature = 0.55, maxOutputTokens = 1200 }
         };
+
         try
         {
-            using var response = await _httpClient.PostAsJsonAsync(_endpoint, payload, cancellationToken);
+            var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
+            using var response = await _httpClient.PostAsJsonAsync(endpoint, payload, cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
-            if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"Model servisi hata döndürdü ({(int)response.StatusCode}).");
+            if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"Gemini yanıt vermedi ({(int)response.StatusCode}).");
             using var json = JsonDocument.Parse(body);
-            var answer = json.RootElement.GetProperty("message").GetProperty("content").GetString()?.Trim();
-            if (string.IsNullOrWhiteSpace(answer)) throw new InvalidOperationException("Model boş bir yanıt döndürdü.");
+            var answer = json.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString()?.Trim();
+            if (string.IsNullOrWhiteSpace(answer)) throw new InvalidOperationException("Gemini boş bir yanıt döndürdü.");
             _history.Add(ChatMessage.Assistant(answer));
             return answer;
         }
         catch (HttpRequestException ex)
         {
             _history.RemoveAt(_history.Count - 1);
-            throw new InvalidOperationException("Yerel model servisine bağlanılamadı. Ollama'nın çalıştığından emin olun.", ex);
+            throw new InvalidOperationException("Gemini servisine bağlanılamadı. İnternet bağlantınızı kontrol edin.", ex);
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
             _history.RemoveAt(_history.Count - 1);
-            throw new InvalidOperationException("Model yanıt süresi doldu. Lütfen daha kısa bir mesaj deneyin.", ex);
+            throw new InvalidOperationException("Gemini yanıt süresi doldu. Lütfen daha kısa bir mesaj deneyin.", ex);
         }
     }
 

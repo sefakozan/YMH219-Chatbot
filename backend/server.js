@@ -6,11 +6,9 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const previewRoot = path.join(root, "preview");
 const port = Number(process.env.PORT || 8787);
-const provider = process.env.AI_PROVIDER || (process.env.GEMINI_API_KEY ? "gemini" : "ollama");
+const provider = "gemini";
 const geminiKey = process.env.GEMINI_API_KEY || "";
 const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
-const ollamaModel = process.env.OLLAMA_MODEL || "llama3.2";
 const allowedOrigin = process.env.ALLOWED_ORIGIN || "http://localhost:4174";
 
 const systemPrompt = "Sen Lumen adında, YMH219 Nesne Tabanlı Programlama dersi için yardımcı olan bir asistansın. Türkçe, açık ve öğretici cevaplar ver. C# ve nesne yönelimli programlama sorularında kısa örnekler ve uygulanabilir adımlar kullan. Kullanıcının seviyesine göre önce kavramı açıkla, ardından gerekirse örnek kod ver. Cevapları okunabilir Markdown ile düzenle; başlık, madde listesi ve kod bloklarını gerektiğinde kullan. Bilmediğin bilgileri uydurma.";
@@ -66,24 +64,13 @@ async function askGemini(messages) {
   return answer || "Model boş yanıt döndürdü.";
 }
 
-async function askOllama(messages) {
-  const response = await fetch(`${ollamaUrl}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: ollamaModel, stream: false, messages: [{ role: "system", content: systemPrompt }, ...messages] })
-  });
-  if (!response.ok) throw new Error(`Ollama yanıt vermedi (${response.status}).`);
-  const result = await response.json();
-  return result.message?.content || "Model boş yanıt döndürdü.";
-}
-
 async function chat(req, res) {
   const messages = cleanMessages(await readJson(req));
   if (!messages.length || !messages.some((message) => message.role === "user")) {
     return sendJson(res, 400, { error: "En az bir kullanıcı mesajı gerekli." });
   }
-  const message = provider === "gemini" ? await askGemini(messages) : await askOllama(messages);
-  return sendJson(res, 200, { message, provider, model: provider === "gemini" ? geminiModel : ollamaModel });
+  const message = await askGemini(messages);
+  return sendJson(res, 200, { message, provider, model: geminiModel });
 }
 
 const mimeTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
@@ -102,7 +89,7 @@ function servePreview(req, res) {
 const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return res.writeHead(204, headers()).end();
   try {
-    if (req.method === "GET" && req.url === "/api/health") return sendJson(res, 200, { ok: true, provider, model: provider === "gemini" ? geminiModel : ollamaModel });
+    if (req.method === "GET" && req.url === "/api/health") return sendJson(res, 200, { ok: true, provider, model: geminiModel });
     if (req.method === "POST" && req.url === "/api/chat") return await chat(req, res);
     if (req.method === "GET") return servePreview(req, res);
     return sendJson(res, 405, { error: "Desteklenmeyen istek." });

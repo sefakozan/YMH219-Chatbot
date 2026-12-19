@@ -7,17 +7,17 @@ Nesne Tabanlı Programlama dersi için hazırlanmış, kullanıcıyla konuşma g
 - C# / .NET 8 Windows Forms
 - `HttpClient`, `async/await` ve `System.Text.Json`
 - Web backend sağlayıcısı: Gemini API (Render üzerinde)
-- Yerel geliştirme alternatifi: [Ollama](https://ollama.com/) (`llama3.2`)
+- Yerel ve web backend sağlayıcısı: Gemini API
 - Harici NuGet paketi yoktur; uygulama .NET'in yerleşik kütüphanelerini kullanır.
 
 ## Kurulum ve çalıştırma
 
 1. .NET 8 SDK ve Windows üzerinde Visual Studio 2022 kurulmalıdır.
-2. Ollama kurulup model indirilmelidir: `ollama pull llama3.2`
-3. Ollama çalıştırılmalıdır: `ollama serve`
+2. Google AI Studio'dan bir Gemini API anahtarı oluşturulmalıdır.
+3. Windows PowerShell'de proje çalıştırılmadan önce `$env:GEMINI_API_KEY="anahtarınız"` tanımlanmalıdır.
 4. Proje Visual Studio ile açılıp `F5` ile çalıştırılmalıdır.
 
-Uygulama varsayılan olarak `http://localhost:11434/api/chat` adresine istek gönderir. Endpoint ve model, `Services/ChatServisi.cs` içindeki constructor üzerinden değiştirilebilir. API anahtarı gerektiren bir bulut sağlayıcısına geçilecekse anahtar kaynak koda yazılmamalı; ortam değişkeni veya yerel, git dışı bir ayar dosyası kullanılmalıdır.
+Uygulama Gemini API'ye doğrudan HTTPS üzerinden istek gönderir. API anahtarı kaynak koda yazılmamalı; yalnızca ortam değişkeni olarak tanımlanmalıdır. Model adı `GEMINI_MODEL` ortam değişkeniyle değiştirilebilir.
 
 ## Temel özellikler
 
@@ -52,7 +52,7 @@ Yerel backend'i çalıştırmak için:
 node backend/server.js
 ```
 
-Ardından `http://localhost:8787` adresini açın. `backend/.env.example` dosyasını `.env` olarak kopyalayıp Gemini anahtarını ekleyebilir veya yerel Ollama için `AI_PROVIDER=ollama` kullanabilirsiniz.
+Ardından `http://localhost:8787` adresini açın. `backend/.env.example` dosyasını `.env` olarak kopyalayıp Gemini anahtarını ekleyebilirsiniz.
 
 ## Bilinen sınırlamalar / geliştirme notları
 

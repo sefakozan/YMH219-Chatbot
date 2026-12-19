@@ -33,12 +33,12 @@ public sealed class MainForm : Form
         var recentTitle = new Label { Text = "SON SOHBETLER", Dock = DockStyle.Top, Height = 34, Padding = new Padding(4, 17, 0, 0), ForeColor = Color.FromArgb(153, 151, 143), Font = new Font("Segoe UI Semibold", 8) };
         var item = MakeButton("•  Chatbot projesi", Color.FromArgb(228, 226, 219)); item.Dock = DockStyle.Top; item.Height = 42;
         sidebar.Controls.Add(item); sidebar.Controls.Add(recentTitle); sidebar.Controls.Add(newChat); sidebar.Controls.Add(subtitle); sidebar.Controls.Add(wordmark);
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 140 }; bottom.Controls.Add(new Label { Text = "●  Yerel model\n    Ollama · llama3.2", Dock = DockStyle.Top, Height = 46, ForeColor = Color.FromArgb(95, 126, 105), Padding = new Padding(2, 6, 0, 0) });
+        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 140 }; bottom.Controls.Add(new Label { Text = "●  Gerçek model\n    Gemini · çevrimiçi", Dock = DockStyle.Top, Height = 46, ForeColor = Color.FromArgb(95, 126, 105), Padding = new Padding(2, 6, 0, 0) });
         var clear = MakeButton("⌫  Geçmişi temizle", Color.Transparent); clear.Dock = DockStyle.Bottom; clear.Height = 40; clear.Click += (_, _) => ResetChat(); bottom.Controls.Add(clear); sidebar.Controls.Add(bottom);
 
         var main = new Panel { Dock = DockStyle.Fill, BackColor = Background, Padding = new Padding(44, 22, 44, 30) }; root.Controls.Add(main, 1, 0);
         var header = new Panel { Dock = DockStyle.Top, Height = 58 }; var title = new Label { Text = "Lumen  ⌄", Dock = DockStyle.Top, Height = 30, Font = new Font("Georgia", 15), ForeColor = Color.FromArgb(36, 36, 33) };
-        _status.Text = "●  Hazır  ·  llama3.2"; _status.Dock = DockStyle.Top; _status.Height = 25; _status.ForeColor = Color.FromArgb(95, 126, 105); header.Controls.Add(_status); header.Controls.Add(title); main.Controls.Add(header);
+        _status.Text = "●  Hazır  ·  Gemini"; _status.Dock = DockStyle.Top; _status.Height = 25; _status.ForeColor = Color.FromArgb(95, 126, 105); header.Controls.Add(_status); header.Controls.Add(title); main.Controls.Add(header);
         _messages.Dock = DockStyle.Fill; _messages.FlowDirection = FlowDirection.TopDown; _messages.WrapContents = false; _messages.AutoScroll = true; _messages.Padding = new Padding(30, 30, 30, 12); _messages.BackColor = Background; main.Controls.Add(_messages);
         var composer = new Panel { Dock = DockStyle.Bottom, Height = 82, Padding = new Padding(0, 12, 0, 0) };
         _input.Multiline = true; _input.AcceptsReturn = true; _input.BackColor = Card; _input.ForeColor = Color.FromArgb(36, 36, 33); _input.BorderStyle = BorderStyle.FixedSingle; _input.Font = new Font("Segoe UI", 11); _input.PlaceholderText = "Lumen'e mesaj yaz..."; _input.Dock = DockStyle.Fill; _input.Padding = new Padding(12, 10, 12, 10); _input.KeyDown += InputKeyDown; composer.Controls.Add(_input);
@@ -52,7 +52,7 @@ public sealed class MainForm : Form
         var text = _input.Text.Trim(); if (text.Length == 0) return; _input.Clear(); AddUserMessage(text); ToggleBusy(true);
         try { AddAssistantMessage(await _chatServisi.MesajGonderAsync(text)); } catch (Exception ex) { AddErrorMessage(ex.Message); } finally { ToggleBusy(false); }
     }
-    private void ToggleBusy(bool busy) { _send.Enabled = !busy; _input.Enabled = !busy; _status.Text = busy ? "◌  Lumen düşünüyor..." : "●  Hazır  ·  llama3.2"; _status.ForeColor = busy ? Color.FromArgb(170, 130, 70) : Color.FromArgb(95, 126, 105); }
+    private void ToggleBusy(bool busy) { _send.Enabled = !busy; _input.Enabled = !busy; _status.Text = busy ? "◌  Lumen düşünüyor..." : "●  Hazır  ·  Gemini"; _status.ForeColor = busy ? Color.FromArgb(170, 130, 70) : Color.FromArgb(95, 126, 105); }
     private void ResetChat() { _chatServisi.Temizle(); _messages.Controls.Clear(); AddAssistantMessage("Yeni bir sohbet başlattık. Bugün ne öğrenmek istersin?"); }
     private void AddUserMessage(string text) => AddBubble(text, true, Color.FromArgb(241, 240, 236));
     private void AddAssistantMessage(string text) => AddBubble(text, false, Card);
