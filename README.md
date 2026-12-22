@@ -4,7 +4,7 @@ Lumen, YMH219 Nesne Tabanlı Programlama dersi için hazırlanmış modern bir s
 
 ## Kullanım
 
-Lumen’i kullanmak için API anahtarı, model kurulumu veya ek bir ayar gerekmez.
+Web ve masaüstü sürümlerinde Gemini ile sohbet etmek için internet bağlantısı gerekir. Kendi API anahtarınızı girmeniz veya model kurmanız gerekmez.
 
 - [Web sitesini açın](https://sefakozan.github.io/YMH219-Chatbot/).
 - Mesajınızı yazıp gönderin veya başlangıçtaki önerilerden birini seçin.
@@ -16,8 +16,8 @@ Lumen’i kullanmak için API anahtarı, model kurulumu veya ek bir ayar gerekme
 Proje iki istemci ve ortak bir yapay zekâ servisinden oluşur:
 
 - **Windows masaüstü istemcisi:** .NET 8 Windows Forms ile geliştirildi. Kullanıcı arayüzü, mesaj geçmişi ve sohbet etkileşimi C# tarafında yönetilir.
-- **Web istemcisi:** HTML, CSS ve vanilla JavaScript kullanır. Harici bir frontend framework’üne ihtiyaç duymaz; responsive ve sade bir sohbet arayüzü sunar.
-- **AI servis katmanı:** Node.js üzerinde çalışan HTTP/JSON tabanlı servis, istemcilerden gelen konuşma geçmişini işler ve Gemini modeline iletir.
+- **Web istemcisi:** HTML, CSS ve vanilla JavaScript kullanır. GitHub Pages sürümü ortak servise bağlanır. Web arayüzü `localhost` veya `127.0.0.1` üzerinden açıldığında hazır örnek yanıtlar gösterir.
+- **AI servis katmanı:** Render üzerinde çalışan Node.js servisi, Gemini API’ye `generateContent` istekleri gönderir. Servis, API anahtarını `GEMINI_API_KEY` ortam değişkeninden okur. Model seçimi `GEMINI_MODEL` ile yapılır.
 - **Ortak mesaj modeli:** Kullanıcı ve asistan mesajları `role` ve `content` alanlarıyla taşınır. Sistem talimatı, konuşma bağlamıyla birlikte modele gönderilir.
 
 ## Teknik özellikler
@@ -25,10 +25,10 @@ Proje iki istemci ve ortak bir yapay zekâ servisinden oluşur:
 - `async/await` tabanlı asenkron iletişim
 - C# tarafında `HttpClient` ve `System.Text.Json`
 - Web tarafında doğal `fetch` API’si ve responsive CSS Grid düzeni
-- Konuşma geçmişinin her istekte bağlam olarak korunması
-- Markdown başlıkları, listeleri, vurguları ve kod bloklarını biçimlendirme
-- Mesaj gönderme sırasında yazıyor durumu ve buton kilitleme
-- Boş mesaj, bağlantı hatası, timeout ve boş model yanıtı kontrolleri
+- Son 20 kullanıcı ve asistan mesajının konuşma bağlamı olarak kullanılması
+- Web arayüzünde Markdown başlıkları, listeleri, vurguları ve kod bloklarını biçimlendirme
+- Yanıt beklerken “yazıyor” göstergesi
+- Boş mesaj, bağlantı hatası ve boş model yanıtı kontrolleri ile masaüstünde 90 saniyelik zaman aşımı
 - Yeni sohbet başlatma ve konuşma geçmişini temizleme
 - Uzun yanıtlar için taşmayan, kendi içinde kaydırılabilen sohbet alanı
 - API anahtarının istemci arayüzüne ve kaynak koda yazılmaması
@@ -36,9 +36,9 @@ Proje iki istemci ve ortak bir yapay zekâ servisinden oluşur:
 ## Veri akışı
 
 1. Kullanıcı masaüstü veya web arayüzünden mesaj gönderir.
-2. İstemci, mevcut konuşma geçmişini JSON gövdesiyle servis katmanına iletir.
-3. Servis katmanı sistem talimatını ve mesaj geçmişini model isteğine dönüştürür.
-4. Model yanıtı istemciye iletilir ve konuşma geçmişine eklenir.
+2. İstemci, konuşma geçmişini JSON gövdesindeki `messages` dizisinde `POST /api/chat` isteğiyle gönderir.
+3. Node.js servisi son 20 kullanıcı ve asistan mesajını seçer, asistan rolünü `model` olarak eşler ve mesajları kendi sistem talimatıyla birlikte Gemini API’ye gönderir.
+4. Servis yanıtı JSON içindeki `message` alanında döndürür. İstemci yanıtı konuşma geçmişine ekler.
 5. Web istemcisi yanıtı güvenli biçimde Markdown olarak, masaüstü istemcisi ise okunabilir sohbet balonu olarak gösterir.
 
 ## Öne çıkan özellikler
